@@ -44,8 +44,13 @@ nav a:hover{color:#f0c45b}
 
 .hero{
 text-align:center;
-padding:65px 20px 35px;
-background:linear-gradient(135deg,#102c50,#081525);
+padding:100px 20px 80px;
+background:
+linear-gradient(rgba(8,21,37,0.78),rgba(8,21,37,0.88)),
+url("logo.png");
+background-size:cover;
+background-position:center;
+background-repeat:no-repeat;
 }
 
 .hero h1{
@@ -323,12 +328,11 @@ header{justify-content:center;text-align:center}
 </head>
 
 <body>
-
 <header>
 <div class="brand" style="display:flex;align-items:center;gap:12px">
-<img src="logo.png" alt="شعار المنصة"
-style="width:55px;height:55px;object-fit:contain">
-<span>المساعد الذكي للحكام الرياضيين</span>
+<img src="logo.png" alt="Smart Referee Logo"
+style="width:65px;height:65px;object-fit:contain">
+<span>Smart Referee</span>
 </div>
 <nav>
 <a href="#home">الرئيسية</a>
@@ -336,10 +340,11 @@ style="width:55px;height:55px;object-fit:contain">
 <a href="#features">المميزات</a>
 </nav>
 </header>
-
 <section class="hero" id="home">
-<h1>المساعد الذكي للحكام الرياضيين</h1>
+<h1>Smart Referee</h1>
 <p>
+المساعد الذكي للحكام الرياضيين
+<br>
 منصة رياضية تساعد الحكام وطلاب التربية الرياضية
 <br>
 في إدارة المباريات، متابعة القرارات، وتنظيم العمل التحكيمي.
@@ -347,7 +352,6 @@ style="width:55px;height:55px;object-fit:contain">
 </section>
 
 <section class="section" id="sports">
-
 <div class="section-title">
 <h2>اختر اللعبة الرياضية</h2>
 <p>أدوات ومساعدات تحكيمية متخصصة لكل لعبة</p>
