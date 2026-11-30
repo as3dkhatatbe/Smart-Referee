@@ -1,335 +1,374 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Smart Referee | المساعد الذكي للحكام الرياضيين</title>
+<title>المساعد الذكي للحكام الرياضيين</title>
 
 <style>
-*{box-sizing:border-box}
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
 body{
- margin:0;
- font-family:Arial,Tahoma,sans-serif;
- background:#061426;
- color:white;
+  font-family:Tahoma,Arial,sans-serif;
+  background:#061426;
+  color:#fff;
 }
+
 :root{
- --gold:#e6b43c;
- --navy:#061426;
- --blue:#102b4b;
+  --gold:#f4b52b;
+  --navy:#061426;
+  --blue:#0c2443;
 }
+
 header{
- display:flex;
- justify-content:space-between;
- align-items:center;
- padding:12px 5%;
- background:#030e20;
- border-bottom:2px solid var(--gold);
- position:sticky;
- top:0;
- z-index:10;
+  background:#04101f;
+  border-bottom:2px solid var(--gold);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:15px 5%;
+  flex-wrap:wrap;
+  gap:15px;
 }
-.brand img{
- height:52px;
- width:auto;
- object-fit:contain;
+
+.brand{
+  font-size:27px;
+  font-weight:900;
+  color:white;
+  direction:ltr;
 }
+
+.brand span{
+  color:var(--gold);
+}
+
 nav{
- display:flex;
- gap:25px;
- align-items:center;
+  display:flex;
+  gap:25px;
+  flex-wrap:wrap;
 }
+
 nav a{
- color:white;
- text-decoration:none;
- font-weight:bold;
+  text-decoration:none;
+  color:white;
+  font-weight:bold;
+  transition:.3s;
 }
-nav a:hover{color:var(--gold)}
+
+nav a:hover{
+  color:var(--gold);
+}
+
 .hero{
- min-height:300px;
- display:flex;
- align-items:center;
- justify-content:center;
- text-align:center;
- padding:40px 20px;
- position:relative;
- overflow:hidden;
- background:
- linear-gradient(90deg,#061426e8,#061426bb,#061426e8),
- url('logo.png') center/contain no-repeat,
- radial-gradient(circle,#184477,#061426);
- border-bottom:1px solid #dca52d;
+  position:relative;
+  min-height:330px;
+  padding:65px 20px;
+  text-align:center;
+  background:
+  linear-gradient(90deg,rgba(2,10,25,.85),rgba(2,10,25,.55)),
+  url('https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1800&q=85');
+  background-size:cover;
+  background-position:center;
 }
-.hero-content{position:relative;z-index:1}
+
 .hero h1{
- font-size:46px;
- margin:0 0 12px;
- font-weight:900;
+  font-size:43px;
+  margin-bottom:18px;
 }
-.hero h1 span{color:var(--gold)}
-.hero h2{
- font-size:25px;
- margin:10px 0;
+
+.hero h1 span{
+  color:var(--gold);
 }
+
 .hero p{
- color:#d9e3ef;
- font-size:18px;
+  font-size:21px;
+  color:#e3eaf5;
+  margin-bottom:25px;
 }
-.hero-btn{
- display:inline-block;
- margin-top:15px;
- padding:13px 28px;
- border:2px solid var(--gold);
- border-radius:30px;
- color:var(--gold);
- text-decoration:none;
- font-weight:bold;
- transition:.3s;
+
+.hero-button{
+  display:inline-block;
+  padding:14px 28px;
+  background:transparent;
+  border:2px solid var(--gold);
+  border-radius:30px;
+  color:var(--gold);
+  font-weight:bold;
+  text-decoration:none;
+  transition:.3s;
 }
-.hero-btn:hover{
- background:var(--gold);
- color:var(--navy);
+
+.hero-button:hover{
+  background:var(--gold);
+  color:#061426;
 }
+
 .section{
- padding:35px 4% 50px;
+  padding:35px 5%;
 }
+
 .section-title{
- text-align:center;
- margin-bottom:30px;
+  text-align:center;
+  margin-bottom:30px;
 }
+
 .section-title h2{
- font-size:32px;
- color:var(--gold);
- margin-bottom:10px;
+  font-size:32px;
+  color:var(--gold);
+  margin-bottom:10px;
 }
-.section-title p{color:#d1d9e5}
+
+.section-title p{
+  color:#d6e2f0;
+  font-size:17px;
+}
+
 .cards{
- display:grid;
- grid-template-columns:repeat(4,minmax(0,1fr));
- gap:20px;
- max-width:1500px;
- margin:auto;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:22px;
+  max-width:1400px;
+  margin:auto;
 }
+
 .card{
- position:relative;
- background:#071426;
- border:2px solid var(--gold);
- border-radius:22px;
- overflow:hidden;
- cursor:pointer;
- transition:.3s;
- box-shadow:0 5px 18px #0008;
- min-width:0;
+  position:relative;
+  height:260px;
+  border:2px solid var(--gold);
+  border-radius:22px;
+  overflow:hidden;
+  cursor:pointer;
+  background:#102643;
+  box-shadow:0 5px 18px rgba(0,0,0,.4);
+  transition:.3s;
 }
+
 .card:hover{
- transform:translateY(-6px);
- box-shadow:0 10px 30px #e6b43c44;
+  transform:translateY(-6px);
+  box-shadow:0 10px 30px rgba(244,181,43,.25);
 }
-.card-art{
- height:230px;
- position:relative;
- display:flex;
- align-items:center;
- justify-content:center;
- overflow:hidden;
+
+.card-image{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  transition:transform .5s;
 }
-.card-art:after{
- content:"";
- position:absolute;
- bottom:0;
- right:0;
- left:0;
- height:45%;
- background:linear-gradient(transparent,#061426);
+
+.card:hover .card-image{
+  transform:scale(1.06);
 }
-.card-art svg{
- height:100%;
- width:100%;
- position:absolute;
+
+.card::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(
+    to top,
+    rgba(2,9,20,.98) 0%,
+    rgba(2,9,20,.55) 45%,
+    transparent 100%
+  );
 }
-.character{
- position:absolute;
- z-index:1;
- width:165px;
- height:190px;
- bottom:0;
+
+.card-content{
+  position:absolute;
+  bottom:18px;
+  right:18px;
+  left:18px;
+  z-index:2;
 }
-.character .head{
- position:absolute;
- width:60px;
- height:65px;
- border-radius:50%;
- background:#e8b48c;
- border:4px solid #17243b;
- top:15px;
- left:52px;
+
+.card-content h3{
+  font-size:24px;
+  margin-bottom:8px;
+  color:white;
 }
-.character .hair{
- position:absolute;
- top:10px;
- left:50px;
- width:65px;
- height:27px;
- border-radius:50% 50% 20% 20%;
- background:#17243b;
- z-index:2;
+
+.card-content p{
+  color:#e4eaf3;
+  font-size:14px;
 }
-.character .body{
- position:absolute;
- top:70px;
- left:25px;
- width:115px;
- height:125px;
- border-radius:35px 35px 10px 10px;
- background:linear-gradient(145deg,#1a304c,#071426);
- border:3px solid #263b57;
+
+.card-arrow{
+  position:absolute;
+  top:15px;
+  left:15px;
+  z-index:3;
+  width:42px;
+  height:42px;
+  background:var(--gold);
+  color:#061426;
+  border-radius:50%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:22px;
+  font-weight:bold;
 }
-.character .stripe{
- position:absolute;
- top:95px;
- left:72px;
- width:7px;
- height:80px;
- background:#e7edf5;
- z-index:2;
- border-radius:5px;
-}
-.character .arm{
- position:absolute;
- width:25px;
- height:100px;
- background:#e8b48c;
- border:4px solid #17243b;
- border-radius:20px;
- z-index:2;
- top:85px;
-}
-.character .arm.left{left:5px;transform:rotate(25deg)}
-.character .arm.right{right:0;transform:rotate(-25deg)}
-.character .tool{
- position:absolute;
- top:105px;
- right:-28px;
- z-index:3;
- font-size:48px;
- transform:rotate(-15deg);
- filter:drop-shadow(0 4px 3px #0007);
-}
-.card-info{
- position:absolute;
- bottom:0;
- right:0;
- left:0;
- z-index:3;
- padding:15px;
- text-align:right;
-}
-.card-info h3{
- margin:0;
- font-size:20px;
-}
-.card-info p{
- margin:7px 0 0;
- font-size:13px;
- color:#e4e9f0;
-}
-.arrow{
- position:absolute;
- bottom:18px;
- left:15px;
- z-index:4;
- width:42px;
- height:42px;
- border-radius:50%;
- background:var(--gold);
- color:var(--navy);
- display:flex;
- align-items:center;
- justify-content:center;
- font-size:24px;
- font-weight:bold;
-}
+
 .features{
- display:grid;
- grid-template-columns:repeat(4,1fr);
- gap:10px;
- padding:20px 5%;
- border-top:1px solid var(--gold);
- border-bottom:1px solid var(--gold);
- background:#030e20;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:20px;
+  margin:45px auto 15px;
+  max-width:1400px;
 }
+
 .feature{
- text-align:center;
- padding:12px;
- border-left:1px solid var(--gold);
+  text-align:center;
+  padding:20px 12px;
+  border-left:1px solid #d39a27;
 }
-.feature:last-child{border-left:none}
-.feature .icon{font-size:28px;color:var(--gold)}
-.feature h3{font-size:17px}
-.feature p{font-size:13px;color:#cbd5e1}
+
+.feature:last-child{
+  border-left:none;
+}
+
+.feature-icon{
+  font-size:32px;
+  margin-bottom:12px;
+}
+
+.feature h3{
+  color:var(--gold);
+  margin-bottom:10px;
+}
+
+.feature p{
+  color:#d5dfeb;
+  font-size:14px;
+  line-height:1.8;
+}
+
 footer{
- text-align:center;
- padding:20px;
- color:#cbd5e1;
- font-size:13px;
- border-top:1px solid #24364c;
+  text-align:center;
+  padding:22px;
+  border-top:1px solid var(--gold);
+  background:#04101f;
+  color:#d8e2ef;
+  font-size:14px;
 }
-footer span{color:var(--gold)}
+
+/* نافذة اللعبة */
+
 .modal{
- display:none;
- position:fixed;
- inset:0;
- background:#000b;
- z-index:99;
- align-items:center;
- justify-content:center;
- padding:20px;
+  position:fixed;
+  inset:0;
+  z-index:100;
+  background:rgba(0,0,0,.8);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
 }
+
+.modal.show{
+  display:flex;
+}
+
 .modal-box{
- background:#0c1e35;
- border:2px solid var(--gold);
- border-radius:20px;
- max-width:450px;
- width:100%;
- padding:30px;
- text-align:center;
- box-shadow:0 10px 40px #0008;
+  background:#0b1e35;
+  border:2px solid var(--gold);
+  border-radius:20px;
+  padding:30px;
+  width:100%;
+  max-width:500px;
+  text-align:center;
+  box-shadow:0 10px 40px #000;
 }
-.modal-box h2{color:var(--gold)}
-.modal-box p{line-height:1.8;color:#e1e8f0}
-.modal-box a{
- display:inline-block;
- padding:12px 25px;
- background:var(--gold);
- color:#061426;
- border-radius:12px;
- text-decoration:none;
- font-weight:bold;
- margin:10px;
+
+.modal-box h2{
+  color:var(--gold);
+  margin-bottom:15px;
 }
-.close{
- border:1px solid #8b9bb0;
- background:transparent;
- color:white;
- padding:10px 20px;
- border-radius:10px;
- cursor:pointer;
+
+.modal-box p{
+  line-height:2;
+  margin-bottom:20px;
 }
-@media(max-width:1000px){
- .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
- .features{grid-template-columns:repeat(2,1fr)}
+
+.modal-buttons{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
 }
+
+.modal-buttons a,
+.modal-buttons button{
+  padding:12px 22px;
+  border-radius:25px;
+  border:1px solid var(--gold);
+  background:var(--gold);
+  color:#061426;
+  font-weight:bold;
+  text-decoration:none;
+  cursor:pointer;
+  font-family:inherit;
+}
+
+.modal-buttons button{
+  background:transparent;
+  color:white;
+}
+
+@media(max-width:1050px){
+  .cards{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .features{
+    grid-template-columns:repeat(2,1fr);
+  }
+
+  .hero h1{
+    font-size:35px;
+  }
+}
+
 @media(max-width:600px){
- header{flex-direction:column;gap:10px}
- nav{flex-wrap:wrap;justify-content:center;gap:15px}
- .brand img{height:45px}
- .hero h1{font-size:34px}
- .hero h2{font-size:20px}
- .cards{grid-template-columns:1fr}
- .card-art{height:260px}
- .features{grid-template-columns:1fr 1fr}
- .feature{border-left:none}
+  header{
+    justify-content:center;
+    text-align:center;
+  }
+
+  nav{
+    justify-content:center;
+  }
+
+  .cards{
+    grid-template-columns:1fr;
+  }
+
+  .card{
+    height:240px;
+  }
+
+  .hero{
+    padding:50px 15px;
+  }
+
+  .hero h1{
+    font-size:29px;
+  }
+
+  .hero p{
+    font-size:17px;
+  }
+
+  .features{
+    grid-template-columns:1fr 1fr;
+  }
+
+  .feature{
+    border-left:none;
+  }
 }
 </style>
 </head>
@@ -337,243 +376,223 @@ footer span{color:var(--gold)}
 <body>
 
 <header>
- <div class="brand">
-  <img src="logo.png" alt="Smart Referee">
- </div>
- <nav>
-  <a href="#home">الرئيسية</a>
-  <a href="#sports">الألعاب</a>
-  <a href="#features">مميزات المنصة</a>
- </nav>
+  <div class="brand">SMART <span>REFEREE</span></div>
+
+  <nav>
+    <a href="#home">الرئيسية</a>
+    <a href="#sports">الألعاب</a>
+    <a href="#features">مميزات المنصة</a>
+  </nav>
 </header>
 
 <section class="hero" id="home">
- <div class="hero-content">
   <h1>SMART <span>REFEREE</span></h1>
-  <h2>المساعد الذكي للحكام الرياضيين</h2>
+
+  <h2 style="font-size:28px;margin-bottom:15px;">
+    المساعد الذكي للحكام الرياضيين
+  </h2>
+
   <p>منصة ذكية واحدة... لجميع الألعاب الرياضية</p>
-  <a href="#sports" class="hero-btn">اختر اللعبة وابدأ إدارة المباراة ▶</a>
- </div>
+
+  <a href="#sports" class="hero-button">
+    اختر اللعبة وابدأ إدارة المباراة
+  </a>
 </section>
 
 <section class="section" id="sports">
- <div class="section-title">
-  <h2>اختر اللعبة الرياضية</h2>
-  <p>أدوات ومساعدات تحكيمية متخصصة لكل لعبة</p>
- </div>
 
- <div class="cards">
-
-  <div class="card" onclick="openSport('football')">
-   <div class="card-art" style="background:linear-gradient(140deg,#326e48,#102b4b)">
-    <svg viewBox="0 0 400 230">
-     <defs><linearGradient id="f" x2="0" y2="1"><stop stop-color="#7fbd68"/><stop offset="1" stop-color="#153d30"/></linearGradient></defs>
-     <rect width="400" height="230" fill="url(#f)"/>
-     <path d="M0 50H400M0 115H400M0 180H400" stroke="#ffffff33" stroke-width="2"/>
-     <ellipse cx="200" cy="115" rx="65" ry="40" fill="none" stroke="#fff8" stroke-width="3"/>
-     <rect x="10" y="55" width="380" height="120" fill="none" stroke="#fff8" stroke-width="3"/>
-     <rect x="10" y="85" width="60" height="60" fill="none" stroke="#fff8" stroke-width="3"/>
-     <rect x="330" y="85" width="60" height="60" fill="none" stroke="#fff8" stroke-width="3"/>
-    </svg>
-    <div class="character">
-     <div class="hair"></div><div class="head"></div><div class="body"></div><div class="stripe"></div>
-     <div class="arm left"></div><div class="arm right"></div><div class="tool">⚽</div>
-    </div>
-   </div>
-   <div class="card-info"><h3>كرة القدم</h3><p>مساعد حكم كرة القدم</p></div>
-   <div class="arrow">←</div>
+  <div class="section-title">
+    <h2>اختر اللعبة الرياضية</h2>
+    <p>أدوات ومساعدات تحكيمية متخصصة لكل لعبة</p>
   </div>
 
-  <div class="card" onclick="openSport('basketball')">
-   <div class="card-art" style="background:linear-gradient(140deg,#9a562b,#302145)">
-    <svg viewBox="0 0 400 230">
-     <rect width="400" height="230" fill="#9a562b"/>
-     <path d="M0 20H400M0 210H400" stroke="#fff8" stroke-width="4"/>
-     <path d="M20 0V230M380 0V230" stroke="#fff8" stroke-width="4"/>
-     <ellipse cx="200" cy="115" rx="65" ry="40" fill="none" stroke="#fff8" stroke-width="4"/>
-     <path d="M0 70H100V160H0M400 70H300V160H400" fill="none" stroke="#fff8" stroke-width="4"/>
-    </svg>
-    <div class="character">
-     <div class="hair"></div><div class="head"></div><div class="body"></div><div class="stripe"></div>
-     <div class="arm left"></div><div class="arm right"></div><div class="tool">🏀</div>
+  <div class="cards">
+
+    <!-- كرة القدم -->
+    <div class="card" onclick="openGame('كرة القدم')">
+      <img class="card-image"
+      src="https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=900&q=85"
+      alt="ملعب كرة القدم">
+      <div class="card-arrow">←</div>
+      <div class="card-content">
+        <h3>كرة القدم</h3>
+        <p>مساعد حكم كرة القدم</p>
+      </div>
     </div>
-   </div>
-   <div class="card-info"><h3>كرة السلة</h3><p>مساعد حكم كرة السلة</p></div>
-   <div class="arrow">←</div>
+
+    <!-- كرة السلة -->
+    <div class="card" onclick="openGame('كرة السلة')">
+      <img class="card-image"
+      src="https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=900&q=85"
+      alt="ملعب كرة السلة">
+      <div class="card-arrow">←</div>
+      <div class="card-content">
+        <h3>كرة السلة</h3>
+        <p>مساعد حكم كرة السلة</p>
+      </div>
+    </div>
+
+    <!-- كرة اليد -->
+    <div class="card" onclick="openGame('كرة اليد')">
+      <img class="card-image"
+      src="https://images.unsplash.com/photo-1519861531473-9200262188bf?auto=format&fit=crop&w=900&q=85"
+      alt="ملعب رياضي">
+      <div class="card-arrow">←</div>
+      <div class="card-content">
+        <h3>كرة اليد</h3>
+        <p>مساعد حكم كرة اليد</p>
+      </div>
+    </div>
+
+    <!-- كرة الطائرة -->
+    <div class="card" onclick="openGame('كرة الطائرة')">
+      <img class="card-image"
+      src="https://images.unsplash.com/photo-1592656094267-7649c1b5c6b4?auto=format&fit=crop&w=900&q=85"
+      alt="ملعب كرة الطائرة">
+      <div class="card-arrow">←</div>
+      <div class="card-content">
+        <h3>كرة الطائرة</h3>
+        <p>مساعد حكم كرة الطائرة</p>
+      </div>
+    </div>
+
+    <!-- تنس الطاولة -->
+    <div class="card" onclick="openGame('تنس الطاولة')">
+      <img class="card-image"
+      src="https://images.unsplash.com/photo-1611251135345-18c5c0a4e6e8?auto=format&fit=crop&w=900&q=85"
+      alt="تنس الطاولة">
+      <div class="card-arrow">←</div>
+      <div class="card-content">
+        <h3>تنس الطاولة</h3>
+        <p>مساعد حكم تنس الطاولة</p>
+      </div>
+    </div>
+
+    <!-- التنس الأرضي -->
+    <div class="card" onclick="openGame('التنس الأرضي')">
+      <img class="card-image"
+      src="https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?auto=format&fit=crop&w=900&q=85"
+      alt="ملعب التنس">
+      <div class="card-arrow">←</div>
+      <div class="card-content">
+        <h3>التنس الأرضي</h3>
+        <p>مساعد حكم التنس</p>
+      </div>
+    </div>
+
+    <!-- الريشة الطائرة -->
+    <div class="card" onclick="openGame('الريشة الطائرة')">
+      <img class="card-image"
+      src="https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=900&q=85"
+      alt="ملعب الريشة الطائرة">
+      <div class="card-arrow">←</div>
+      <div class="card-content">
+        <h3>الريشة الطائرة</h3>
+        <p>مساعد حكم الريشة</p>
+      </div>
+    </div>
+
+    <!-- ألعاب القوى -->
+    <div class="card" onclick="openGame('ألعاب القوى')">
+      <img class="card-image"
+      src="https://images.unsplash.com/photo-1538805060514-97d9cc17730a?auto=format&fit=crop&w=900&q=85"
+      alt="مضمار ألعاب القوى">
+      <div class="card-arrow">←</div>
+      <div class="card-content">
+        <h3>ألعاب القوى</h3>
+        <p>مساعد تحكيم ألعاب القوى</p>
+      </div>
+    </div>
+
   </div>
 
-  <div class="card" onclick="openSport('handball')">
-   <div class="card-art" style="background:linear-gradient(140deg,#355d8a,#14243a)">
-    <svg viewBox="0 0="400 230">
-     <rect width="400" height="230" fill="#426b98"/>
-     <rect x="15" y="20" width="370" height="190" fill="none" stroke="#fff8" stroke-width="4"/>
-     <path d="M70 20V210M330 20V210" stroke="#fff8" stroke-width="3"/>
-     <path d="M100 20Q200 115 100 210M300 20Q200 115 300 210" fill="none" stroke="#fff8" stroke-width="3"/>
-    </svg>
-    <div class="character">
-     <div class="hair"></div><div class="head"></div><div class="body"></div><div class="stripe"></div>
-     <div class="arm left"></div><div class="arm right"></div><div class="tool">🤾</div>
+  <div class="features" id="features">
+
+    <div class="feature">
+      <div class="feature-icon">🛡️</div>
+      <h3>دقة واحترافية</h3>
+      <p>معلومات وأدوات تساعد الحكم في إدارة المباريات</p>
     </div>
-   </div>
-   <div class="card-info"><h3>كرة اليد</h3><p>مساعد حكم كرة اليد</p></div>
-   <div class="arrow">←</div>
+
+    <div class="feature">
+      <div class="feature-icon">⚡</div>
+      <h3>سهولة الاستخدام</h3>
+      <p>واجهة بسيطة وسريعة ومناسبة لمختلف الأجهزة</p>
+    </div>
+
+    <div class="feature">
+      <div class="feature-icon">📊</div>
+      <h3>أدوات متكاملة</h3>
+      <p>أدوات لإدارة المباريات ومتابعة أحداثها</p>
+    </div>
+
+    <div class="feature">
+      <div class="feature-icon">🎧</div>
+      <h3>دعم الألعاب</h3>
+      <p>منصة تشمل مجموعة واسعة من الألعاب الرياضية</p>
+    </div>
+
   </div>
 
-  <div class="card" onclick="openSport('volleyball')">
-   <div class="card-art" style="background:linear-gradient(140deg,#276a85,#10243c)">
-    <svg viewBox="0 0 400 230">
-     <rect width="400" height="230" fill="#28758a"/>
-     <path d="M0 20H400M0 210H400M20 0V230M380 0V230" stroke="#fff8" stroke-width="3"/>
-     <path d="M0 75H400M0 155H400" stroke="#fff8" stroke-width="3"/>
-     <path d="M0 115H400" stroke="#fff8" stroke-width="5"/>
-    </svg>
-    <div class="character">
-     <div class="hair"></div><div class="head"></div><div class="body"></div><div class="stripe"></div>
-     <div class="arm left"></div><div class="arm right"></div><div class="tool">🏐</div>
-    </div>
-   </div>
-   <div class="card-info"><h3>كرة الطائرة</h3><p>مساعد حكم كرة الطائرة</p></div>
-   <div class="arrow">←</div>
-  </div>
-
-  <div class="card" onclick="openSport('tabletennis')">
-   <div class="card-art" style="background:linear-gradient(140deg,#28518a,#14243a)">
-    <svg viewBox="0 0 400 230">
-     <rect width="400" height="230" fill="#315c98"/>
-     <rect x="20" y="35" width="360" height="160" fill="none" stroke="#fff8" stroke-width="4"/>
-     <path d="M200 35V195" stroke="#fff8" stroke-width="3"/>
-     <path d="M20 115H380" stroke="#fff8" stroke-width="5"/>
-    </svg>
-    <div class="character">
-     <div class="hair"></div><div class="head"></div><div class="body"></div><div class="stripe"></div>
-     <div class="arm left"></div><div class="arm right"></div><div class="tool">🏓</div>
-    </div>
-   </div>
-   <div class="card-info"><h3>تنس الطاولة</h3><p>مساعد حكم تنس الطاولة</p></div>
-   <div class="arrow">←</div>
-  </div>
-
-  <div class="card" onclick="openSport('badminton')">
-   <div class="card-art" style="background:linear-gradient(140deg,#326d64,#14243a)">
-    <svg viewBox="0 0 400 230">
-     <rect width="400" height="230" fill="#347d70"/>
-     <rect x="15" y="20" width="370" height="190" fill="none" stroke="#fff8" stroke-width="4"/>
-     <path d="M50 20V210M350 20V210M15 80H385M15 150H385" stroke="#fff8" stroke-width="3"/>
-     <path d="M200 20V210" stroke="#fff8" stroke-width="3"/>
-    </svg>
-    <div class="character">
-     <div class="hair"></div><div class="head"></div><div class="body"></div><div class="stripe"></div>
-     <div class="arm left"></div><div class="arm right"></div><div class="tool">🏸</div>
-    </div>
-   </div>
-   <div class="card-info"><h3>الريشة الطائرة</h3><p>مساعد حكم الريشة</p></div>
-   <div class="arrow">←</div>
-  </div>
-
-  <div class="card" onclick="openSport('tennis')">
-   <div class="card-art" style="background:linear-gradient(140deg,#4d7c35,#14243a)">
-    <svg viewBox="0 0.400 230">
-     <rect width="400" height="230" fill="#548c43"/>
-     <rect x="20" y="25" width="360" height="180" fill="none" stroke="#fff8" stroke-width="4"/>
-     <path d="M80 25V205M320 25V205M20 115H380M140 25V205M260 25V205" stroke="#fff8" stroke-width="3"/>
-    </svg>
-    <div class="character">
-     <div class="hair"></div><div class="head"></div><div class="body"></div><div class="stripe"></div>
-     <div class="arm left"></div><div class="arm right"></div><div class="tool">🎾</div>
-    </div>
-   </div>
-   <div class="card-info"><h3>التنس الأرضي</h3><p>مساعد حكم التنس</p></div>
-   <div class="arrow">←</div>
-  </div>
-
-  <div class="card" onclick="openSport('athletics')">
-   <div class="card-art" style="background:linear-gradient(140deg,#984d35,#14243a)">
-    <svg viewBox="0 0 400 230">
-     <rect width="400" height="230" fill="#a9573d"/>
-     <path d="M0 45H400M0 85H400M0 125H400M0 165H400M0 205H400" stroke="#fff8" stroke-width="3"/>
-     <path d="M50 0V230M350 0V230" stroke="#fff8" stroke-width="3"/>
-    </svg>
-    <div class="character">
-     <div class="hair"></div><div class="head"></div><div class="body"></div><div class="stripe"></div>
-     <div class="arm left"></div><div class="arm right"></div><div class="tool">🏅</div>
-    </div>
-   </div>
-   <div class="card-info"><h3>ألعاب القوى</h3><p>مساعد حكم ألعاب القوى</p></div>
-   <div class="arrow">←</div>
-  </div>
-
- </div>
-</section>
-
-<section class="features" id="features">
- <div class="feature">
-  <div class="icon">🛡️</div>
-  <h3>دقة واحترافية</h3>
-  <p>معلومات موثوقة ودقيقة</p>
- </div>
- <div class="feature">
-  <div class="icon">⚡</div>
-  <h3>سهولة الاستخدام</h3>
-  <p>واجهة بسيطة واحترافية</p>
- </div>
- <div class="feature">
-  <div class="icon">📊</div>
-  <h3>أدوات متكاملة</h3>
-  <p>إدارة المباريات وتحليلها</p>
- </div>
- <div class="feature">
-  <div class="icon">🎧</div>
-  <h3>دعم الألعاب</h3>
-  <p>مجموعة واسعة من الألعاب</p>
- </div>
 </section>
 
 <footer>
- Smart Referee © 2026 | المساعد الذكي للحكام الرياضيين
+  SMART REFEREE © 2026 | المساعد الذكي للحكام الرياضيين
 </footer>
 
-<div class="modal" id="modal">
- <div class="modal-box">
-  <h2 id="modal-title">المساعد الرياضي</h2>
-  <p id="modal-text"></p>
-  <div id="modal-actions"></div>
-  <button class="close" onclick="closeModal()">إغلاق</button>
- </div>
+<!-- النافذة المنبثقة -->
+
+<div class="modal" id="gameModal">
+  <div class="modal-box">
+    <h2 id="modalTitle">اسم اللعبة</h2>
+    <p id="modalText"></p>
+
+    <div class="modal-buttons">
+      <a id="volleyballLink"
+      href="https://athletezone98-ss.github.io/volleyball-referee/"
+      target="_blank"
+      style="display:none;">
+        فتح مساعد كرة الطائرة
+      </a>
+
+      <button onclick="closeGame()">إغلاق</button>
+    </div>
+  </div>
 </div>
 
 <script>
-function openSport(sport){
- const modal=document.getElementById('modal');
- const title=document.getElementById('modal-title');
- const text=document.getElementById('modal-text');
- const actions=document.getElementById('modal-actions');
 
- if(sport==='volleyball'){
-  title.textContent='مساعد حكم كرة الطائرة';
-  text.textContent='انتقل إلى مساعد كرة الطائرة لإدارة النقاط والدوران ومتابعة المباراة.';
-  actions.innerHTML='<a href="https://athletezone98-ss.github.io/volleyball-referee/" target="_blank">فتح مساعد الكرة الطائرة</a>';
- }else{
-  const names={
-   football:'كرة القدم',
-   basketball:'كرة السلة',
-   handball:'كرة اليد',
-   tabletennis:'تنس الطاولة',
-   badminton:'الريشة الطائرة',
-   tennis:'التنس الأرضي',
-   athletics:'ألعاب القوى'
-  };
-  title.textContent='مساعد '+names[sport];
-  text.textContent='نعمل على تجهيز أدوات التحكيم المتخصصة لهذه اللعبة ضمن منصة Smart Referee.';
-  actions.innerHTML='';
- }
- modal.style.display='flex';
+function openGame(game){
+
+  document.getElementById("modalTitle").textContent =
+    "مساعد " + game;
+
+  document.getElementById("modalText").textContent =
+    "نعمل على تجهيز الأدوات التحكيمية الخاصة بلعبة " +
+    game + " ضمن منصة المساعد الذكي للحكام الرياضيين.";
+
+  const volleyballLink =
+    document.getElementById("volleyballLink");
+
+  if(game === "كرة الطائرة"){
+    volleyballLink.style.display = "inline-block";
+  }else{
+    volleyballLink.style.display = "none";
+  }
+
+  document.getElementById("gameModal").classList.add("show");
 }
-function closeModal(){
- document.getElementById('modal').style.display='none';
+
+function closeGame(){
+  document.getElementById("gameModal").classList.remove("show");
 }
-document.getElementById('modal').addEventListener('click',function(e){
- if(e.target===this)closeModal();
+
+document.getElementById("gameModal").addEventListener("click",function(e){
+  if(e.target === this){
+    closeGame();
+  }
 });
+
 </script>
 
 </body>
