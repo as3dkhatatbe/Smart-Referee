@@ -395,7 +395,8 @@ alt="ملعب كرة اليد">
 </div>
 </div>
 
-<div class="card" onclick="openGame('كرة الطائرة')">
+
+<div class="card" onclick="openVolleyball()">
 <img class="card-image"
 src="volleyball.jpg"
 onerror="this.style.display='none'"
@@ -403,7 +404,7 @@ alt="ملعب كرة الطائرة">
 <div class="card-arrow">←</div>
 <div class="card-content">
 <h3>كرة الطائرة</h3>
-<p>مساعد حكم كرة الطائرة</p>
+<p>المساعد الذكي لتحكيم كرة الطائرة</p>
 </div>
 </div>
 
@@ -670,6 +671,39 @@ updateLog();
 document.getElementById("gameModal").addEventListener("click",function(e){
 if(e.target===this)closeGame();
 });
+
+function openVolleyball(){
+document.getElementById("gameModal").style.display="none";
+
+let viewer=document.getElementById("volleyballViewer");
+
+if(!viewer){
+viewer=document.createElement("div");
+viewer.id="volleyballViewer";
+viewer.style.cssText="position:fixed;inset:0;background:#081525;z-index:99999;display:flex;flex-direction:column;";
+
+viewer.innerHTML=`
+<div style="padding:12px;background:#102c50;text-align:right">
+<button onclick="closeVolleyball()" style="padding:10px 20px;border:0;border-radius:8px;cursor:pointer">
+رجوع للألعاب ←
+</button>
+</div>
+<iframe src="https://athletezone98-ss.github.io/volleyball-referee/"
+style="width:100%;height:100%;border:0;background:white">
+</iframe>
+`;
+
+document.body.appendChild(viewer);
+}
+
+viewer.style.display="flex";
+document.body.style.overflow="hidden";
+}
+
+function closeVolleyball(){
+document.getElementById("volleyballViewer").style.display="none";
+document.body.style.overflow="auto";
+}
 
 </script>
 
