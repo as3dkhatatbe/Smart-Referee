@@ -324,6 +324,21 @@ header{justify-content:center;text-align:center}
 .scoreboard{grid-template-columns:1fr}
 .card-image{height:200px}
 }
+
+.football-modal{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.88);overflow-y:auto;padding:16px}
+.football-box{max-width:1000px;margin:18px auto;background:#10243b;border:1px solid #d3ad59;border-radius:18px;padding:20px}
+.football-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.football-team{background:#081525;border:1px solid #29435d;border-radius:14px;padding:16px;text-align:center}
+.football-score{font-size:48px;font-weight:bold;color:#f0c45b;margin:8px}
+.football-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.football-actions .btn{margin:2px}
+.football-clock{text-align:center;font-size:38px;font-weight:bold;color:#f0c45b}
+.football-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.football-tools button{width:100%;margin:0}
+.football-log{background:#081525;border-radius:10px;padding:12px;min-height:70px;line-height:1.9;max-height:250px;overflow:auto}
+.football-note{color:#b9c8d8;font-size:13px;line-height:1.7}
+@media(max-width:650px){.football-grid,.football-tools{grid-template-columns:1fr}.football-box{padding:13px}.football-clock{font-size:30px}}
+
 </style>
 </head>
 
@@ -359,7 +374,7 @@ style="width:65px;height:65px;object-fit:contain">
 
 <div class="cards">
 
-<div class="card" onclick="openGame('كرة القدم')">
+<div class="card" onclick="openFootball()">
 <img class="card-image"
 src="football.jpg"
 onerror="this.style.display='none'"
@@ -495,6 +510,73 @@ alt="مضمار ألعاب القوى">
 المساعد الذكي للحكام الرياضيين | منصة رياضية مساعدة
 </footer>
 
+
+<div class="football-modal" id="footballModal">
+ <div class="football-box">
+  <div class="modal-header">
+   <h2 style="color:#f0c45b">مساعد حكم كرة القدم</h2>
+   <button class="close" onclick="closeFootball()">إغلاق ✕</button>
+  </div>
+  <div class="panel">
+   <div class="football-grid">
+    <div><label>اسم الفريق الأول</label><input id="footballTeam1" value="الفريق الأول"></div>
+    <div><label>اسم الفريق الثاني</label><input id="footballTeam2" value="الفريق الثاني"></div>
+   </div>
+   <div class="football-grid" style="margin-top:14px">
+    <div class="football-team">
+     <h3 id="footballName1">الفريق الأول</h3><div class="football-score" id="footballScore1">0</div>
+     <div class="football-actions"><button class="btn" onclick="footballGoal(1)">+ هدف</button><button class="btn btn-secondary" onclick="footballUndoGoal(1)">− هدف</button></div>
+     <p class="football-note" id="footballCards1">صفراء: 0 | حمراء: 0</p>
+    </div>
+    <div class="football-team">
+     <h3 id="footballName2">الفريق الثاني</h3><div class="football-score" id="footballScore2">0</div>
+     <div class="football-actions"><button class="btn" onclick="footballGoal(2)">+ هدف</button><button class="btn btn-secondary" onclick="footballUndoGoal(2)">− هدف</button></div>
+     <p class="football-note" id="footballCards2">صفراء: 0 | حمراء: 0</p>
+    </div>
+   </div>
+   <div class="football-actions"><button class="btn btn-secondary" onclick="footballUpdateTeams()">تحديث أسماء الفريقين</button><button class="btn btn-danger" onclick="footballReset()">إعادة المباراة</button></div>
+  </div>
+  <div class="panel">
+   <h3 style="color:#f0c45b;margin-bottom:10px">ساعة المباراة</h3>
+   <div class="football-clock" id="footballClock">00:00</div>
+   <div class="football-grid">
+    <div><label>الشوط</label><select id="footballHalf"><option>الشوط الأول</option><option>الشوط الثاني</option><option>الوقت الإضافي - الأول</option><option>الوقت الإضافي - الثاني</option><option>ركلات الترجيح</option></select></div>
+    <div><label>الوقت بدل الضائع (للتوثيق)</label><input id="footballAddedTime" type="number" min="0" placeholder="عدد الدقائق"></div>
+   </div>
+   <div class="football-actions"><button class="btn" id="footballClockButton" onclick="footballToggleClock()">بدء الساعة</button><button class="btn btn-secondary" onclick="footballResetClock()">تصفير الساعة</button><button class="btn btn-secondary" onclick="footballLogHalf()">تسجيل الشوط</button></div>
+   <p class="football-note">الساعة أداة توقيت مساعدة؛ يجب على الحكم اعتماد الوقت الرسمي واحتساب الوقت بدل الضائع وفق مجريات المباراة.</p>
+  </div>
+  <div class="panel">
+   <h3 style="color:#f0c45b;margin-bottom:10px">أدوات التحكيم</h3>
+   <div class="football-grid">
+    <div><label>الفريق</label><select id="footballEventTeam"><option value="1">الفريق الأول</option><option value="2">الفريق الثاني</option></select></div>
+    <div><label>اسم اللاعب أو رقمه (اختياري)</label><input id="footballPlayer" placeholder="اسم اللاعب / رقم القميص"></div>
+   </div>
+   <div class="football-tools" style="margin-top:12px">
+    <button class="btn" onclick="footballCard('صفراء')">🟨 بطاقة صفراء</button>
+    <button class="btn btn-danger" onclick="footballCard('حمراء')">🟥 بطاقة حمراء</button>
+    <button class="btn btn-secondary" onclick="footballEvent('تسلل')">تسجيل تسلل</button>
+    <button class="btn btn-secondary" onclick="footballEvent('ركلة حرة')">ركلة حرة</button>
+    <button class="btn btn-secondary" onclick="footballEvent('ركلة جزاء')">ركلة جزاء</button>
+    <button class="btn btn-secondary" onclick="footballEvent('ركنية')">ركلة ركنية</button>
+    <button class="btn btn-secondary" onclick="footballEvent('رمية تماس')">رمية تماس</button>
+    <button class="btn btn-secondary" onclick="footballEvent('إصابة / توقف')">إصابة / توقف</button>
+    <button class="btn btn-secondary" onclick="footballEvent('ملاحظة تحكيمية')">ملاحظة تحكيمية</button>
+   </div>
+   <p class="football-note" style="margin-top:10px">الأزرار تسجل الأحداث والقرارات التي يتخذها الحكم، ولا تصدر حكماً آلياً بصحة الحالة.</p>
+  </div>
+  <div class="panel">
+   <h3 style="color:#f0c45b;margin-bottom:10px">تسجيل التبديل</h3>
+   <div class="football-grid">
+    <div><label>اللاعب الخارج</label><input id="footballPlayerOut" placeholder="اسم اللاعب أو رقمه"></div>
+    <div><label>اللاعب الداخل</label><input id="footballPlayerIn" placeholder="اسم اللاعب أو رقمه"></div>
+   </div>
+   <button class="btn" onclick="footballSubstitution()">تأكيد التبديل</button>
+  </div>
+  <div class="panel"><h3 style="color:#f0c45b;margin-bottom:10px">سجل أحداث المباراة</h3><div class="football-log" id="footballLog">لا توجد أحداث مسجلة حتى الآن.</div></div>
+ </div>
+</div>
+
 <div class="modal" id="gameModal">
 <div class="modal-box">
 
@@ -549,6 +631,27 @@ alt="مضمار ألعاب القوى">
 </div>
 
 <script>
+
+
+let footballState={a:0,b:0,y1:0,y2:0,r1:0,r2:0,events:[],seconds:0,running:false,timer:null};
+function openFootball(){closeGame();document.getElementById("footballModal").style.display="block";document.body.style.overflow="hidden";footballRender();}
+function closeFootball(){footballStopClock();document.getElementById("footballModal").style.display="none";document.body.style.overflow="auto";}
+function footballName(n){return document.getElementById(n===1?"footballTeam1":"footballTeam2").value.trim()||(n===1?"الفريق الأول":"الفريق الثاني");}
+function footballTime(){return String(Math.floor(footballState.seconds/60)).padStart(2,"0")+":"+String(footballState.seconds%60).padStart(2,"0");}
+function footballLog(message){footballState.events.unshift("["+footballTime()+"] "+document.getElementById("footballHalf").value+" — "+message);footballRenderLog();}
+function footballRender(){document.getElementById("footballName1").textContent=footballName(1);document.getElementById("footballName2").textContent=footballName(2);document.getElementById("footballScore1").textContent=footballState.a;document.getElementById("footballScore2").textContent=footballState.b;document.getElementById("footballCards1").textContent="صفراء: "+footballState.y1+" | حمراء: "+footballState.r1;document.getElementById("footballCards2").textContent="صفراء: "+footballState.y2+" | حمراء: "+footballState.r2;document.getElementById("footballClock").textContent=footballTime();footballRenderLog();}
+function footballRenderLog(){let box=document.getElementById("footballLog");if(!footballState.events.length){box.textContent="لا توجد أحداث مسجلة حتى الآن.";return;}box.innerHTML=footballState.events.map((e,i)=>"<div style='padding:7px 0;border-bottom:1px solid #29435d'>"+(i+1)+" — "+escapeHTML(e)+"</div>").join("");}
+function footballUpdateTeams(){footballRender();footballLog("تم تحديث أسماء الفريقين");}
+function footballGoal(n){if(n===1)footballState.a++;else footballState.b++;footballRender();footballLog("هدف لصالح "+footballName(n));}
+function footballUndoGoal(n){if(n===1&&footballState.a>0)footballState.a--;else if(n===2&&footballState.b>0)footballState.b--;else return;footballRender();footballLog("تعديل نتيجة "+footballName(n));}
+function footballCard(kind){let n=Number(document.getElementById("footballEventTeam").value),p=document.getElementById("footballPlayer").value.trim();if(kind==="صفراء"){if(n===1)footballState.y1++;else footballState.y2++;}else{if(n===1)footballState.r1++;else footballState.r2++;}footballRender();footballLog("بطاقة "+kind+" — "+footballName(n)+(p?" — اللاعب "+p:""));}
+function footballEvent(kind){let n=Number(document.getElementById("footballEventTeam").value),p=document.getElementById("footballPlayer").value.trim();footballLog(kind+" — "+footballName(n)+(p?" — اللاعب "+p:""));}
+function footballSubstitution(){let n=Number(document.getElementById("footballEventTeam").value),out=document.getElementById("footballPlayerOut").value.trim(),inside=document.getElementById("footballPlayerIn").value.trim();if(!out||!inside){alert("أدخل اللاعب الخارج واللاعب الداخل.");return;}footballLog("تبديل — "+footballName(n)+" — خروج: "+out+" / دخول: "+inside);document.getElementById("footballPlayerOut").value="";document.getElementById("footballPlayerIn").value="";}
+function footballToggleClock(){if(footballState.running){footballStopClock();return;}footballState.running=true;document.getElementById("footballClockButton").textContent="إيقاف الساعة";footballState.timer=setInterval(()=>{footballState.seconds++;document.getElementById("footballClock").textContent=footballTime();},1000);footballLog("بدء ساعة المباراة");}
+function footballStopClock(){if(footballState.timer){clearInterval(footballState.timer);footballState.timer=null;}if(footballState.running){footballState.running=false;let b=document.getElementById("footballClockButton");if(b)b.textContent="استئناف الساعة";}}
+function footballResetClock(){footballStopClock();footballState.seconds=0;document.getElementById("footballClockButton").textContent="بدء الساعة";footballRender();footballLog("تصفير ساعة المباراة");}
+function footballLogHalf(){footballStopClock();let added=Number(document.getElementById("footballAddedTime").value||0);footballLog("تسجيل "+document.getElementById("footballHalf").value+(added?" — الوقت بدل الضائع المدخل: "+added+" دقائق":""));}
+function footballReset(){if(!confirm("هل تريد تصفير نتيجة وأحداث وبطاقات المباراة وإيقاف الساعة؟"))return;footballStopClock();footballState={a:0,b:0,y1:0,y2:0,r1:0,r2:0,events:[],seconds:0,running:false,timer:null};document.getElementById("footballClockButton").textContent="بدء الساعة";footballRender();}
 
 let currentGame="";
 let scoreA=0;
