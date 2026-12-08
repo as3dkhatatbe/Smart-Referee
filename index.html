@@ -886,7 +886,7 @@ function openSport(name){
   name, a:0, b:0, events:[], period:def.periods[0],
   seconds:0, running:false, selected:1,
   foulsA:0, foulsB:0, cardsA:0, cardsB:0,
-  service:1, firstServer:1, servicePoints:0, gameNumber:1, tennisPointsA:0, tennisPointsB:0,
+  service:1, tennisPointsA:0, tennisPointsB:0,
   tennisGamesA:0, tennisGamesB:0, tennisSetsA:0, tennisSetsB:0,
   attempts:[], history:[], athlete:"", discipline:"", mark:"", unit:"متر"
  };
@@ -970,7 +970,7 @@ function sportMarkup(name,def){
  ${athletic}
  ${tennisExtras}
  ${name==="كرة السلة" || name==="كرة اليد" ? `<div class="panel"><h3 style="color:#f0c45b">إحصاءات الأخطاء والعقوبات</h3><p id="spDisciplineStats" style="margin-top:10px;line-height:2"></p></div>` : ""}
- ${name==="تنس الطاولة" ? `<div class="panel"><h3 style="color:#f0c45b">الإرسال — وفق قانون ITTF</h3><label>المرسل الأول في هذا الشوط</label><select id="spFirstServer" onchange="sportSetFirstServer(this.value)"><option value="1">الفريق الأول</option><option value="2">الفريق الثاني</option></select><p id="spService" style="margin:10px 0"></p><p class="football-note">يتغير الإرسال تلقائياً كل نقطتين، وبعد التعادل 10–10 يتغير بعد كل نقطة.</p></div>` : name==="الريشة الطائرة" ? `<div class="panel"><h3 style="color:#f0c45b">الإرسال</h3><p id="spService" style="margin:10px 0"></p><button class="btn btn-secondary" onclick="sportSwitchService()">تغيير جهة الإرسال يدوياً</button></div>` : ""}
+ ${name==="تنس الطاولة" || name==="الريشة الطائرة" ? `<div class="panel"><h3 style="color:#f0c45b">الإرسال</h3><p id="spService" style="margin:10px 0"></p><button class="btn btn-secondary" onclick="sportSwitchService()">تغيير جهة الإرسال يدوياً</button></div>` : ""}
  <div class="panel">
   <h3 style="color:#f0c45b;margin-bottom:10px">${name==="ألعاب القوى"?"أدوات إدارة المنافسة":"أدوات التحكيم"}</h3>
   ${name!=="ألعاب القوى" ? `<div class="football-grid"><div><label>الفريق / اللاعب المعني</label><select id="spSelected" onchange="sportState.selected=Number(this.value)"><option value="1">الفريق الأول</option><option value="2">الفريق الثاني</option></select></div><div><label>اسم اللاعب أو رقمه (اختياري)</label><input id="spPlayer" placeholder="اسم اللاعب / الرقم"></div></div>` : ""}
@@ -1029,9 +1029,7 @@ function sportRender(){
  const stats=document.getElementById("spDisciplineStats");
  if(stats)stats.textContent=`${sportTeamName(1)} — أخطاء/عقوبات مسجلة: ${s.foulsA} | ${sportTeamName(2)} — أخطاء/عقوبات مسجلة: ${s.foulsB}`;
  const service=document.getElementById("spService");
- if(service){service.textContent="جهة الإرسال الحالية: "+sportTeamName(s.service);}
- const firstServer=document.getElementById("spFirstServer");
- if(firstServer)firstServer.value=String(s.firstServer);
+ if(service)service.textContent="جهة الإرسال الحالية: "+sportTeamName(s.service);
  const clock=document.getElementById("spClock");
  if(clock)clock.textContent=String(Math.floor(s.seconds/60)).padStart(2,"0")+":"+String(s.seconds%60).padStart(2,"0");
  const tp1=document.getElementById("spTennisPoint1"),tp2=document.getElementById("spTennisPoint2");
@@ -1045,35 +1043,20 @@ function sportScore(team,points=1){
  if(!sportState)return;
  const s=sportState;
  if(s.name==="التنس الأرضي"){tennisPoint(team);return;}
- s.history.push({a:s.a,b:s.b,service:s.service,firstServer:s.firstServer,servicePoints:s.servicePoints,gameNumber:s.gameNumber});
+ s.history.push({a:s.a,b:s.b,service:s.service});
  const key=team===1?"a":"b";
  s[key]+=points;
- if(s.name==="تنس الطاولة"){
-  s.servicePoints += points;
-  const deuce = s.a>=10 && s.b>=10;
-  const targetReached = (s.a>=11 || s.b>=11) && Math.abs(s.a-s.b)>=2;
-  if(targetReached){
-   const winner=s.a>s.b?1:2;
-   sportLog("انتهى الشوط رقم "+s.gameNumber+" لصالح "+sportTeamName(winner));
-   // ITTF 2.13.6: the player who received first in this game serves first in the next game.
-   s.service=3-s.firstServer;
-   s.firstServer=s.service;
-   s.gameNumber++;
-   s.a=0;s.b=0;s.servicePoints=0;
-  }else{
-   const serviceBlockLength=deuce?1:2;
-   if(s.servicePoints>=serviceBlockLength){
-    s.service=3-s.service;
-    s.servicePoints=0;
-   }
-  }
- }else if(s.name==="الريشة الطائرة"){
-  const target=21;
-  if((s.a>=target||s.b>=target)&&Math.abs(s.a-s.b)>=2){
+ if(s.name==="تنس الطاولة"||s.name==="الريشة الطائرة"){
+  const target=s.name==="تنس الطاولة"?11:21;
+  const diff=s.a-s.b;
+  if((s.a>=target||s.b>=target)&&Math.abs(diff)>=2){
    sportLog("انتهى الشوط لصالح "+sportTeamName(s.a>s.b?1:2));
    s.a=0;s.b=0;
   }
-  s.service=team;
+  if(s.name==="تنس الطاولة"){
+   const total=s.a+s.b;
+   if((total%2===0 && total!==0) || (s.a>=10&&s.b>=10))s.service=3-s.service;
+  }else{s.service=team;}
  }
  sportRender();
  sportLog("تسجيل "+points+" لصالح "+sportTeamName(team));
@@ -1082,12 +1065,12 @@ function sportUndo(){
  if(!sportState)return;
  const previous=sportState.history.pop();
  if(!previous){alert("لا توجد نتيجة سابقة للتراجع عنها.");return;}
- sportState.a=previous.a;sportState.b=previous.b;sportState.service=previous.service;if(previous.firstServer!==undefined)sportState.firstServer=previous.firstServer;if(previous.servicePoints!==undefined)sportState.servicePoints=previous.servicePoints;if(previous.gameNumber!==undefined)sportState.gameNumber=previous.gameNumber;
+ sportState.a=previous.a;sportState.b=previous.b;sportState.service=previous.service;
  sportRender();sportLog("تم التراجع عن آخر نقطة");
 }
 function sportResetScore(){
  if(!sportState||!confirm("تصفير النتيجة الحالية؟"))return;
- sportState.a=0;sportState.b=0;if(sportState.name==="تنس الطاولة"){sportState.servicePoints=0;sportState.service=sportState.firstServer;}sportRender();sportLog("تصفير النتيجة");
+ sportState.a=0;sportState.b=0;sportRender();sportLog("تصفير النتيجة");
 }
 function sportTool(tool){
  if(!sportState)return;
@@ -1102,18 +1085,6 @@ function sportTool(tool){
   if(tool==="إعادة النقطة (Let)"){}
  }
  sportRender();sportLog(tool+" — "+(s.name==="ألعاب القوى"?"":sportTeamName(n)));
-}
-function sportSetFirstServer(value){
- if(!sportState||sportState.name!=="تنس الطاولة")return;
- if(sportState.a!==0||sportState.b!==0||sportState.servicePoints!==0){
-  alert("يمكن تحديد المرسل الأول قبل بدء الشوط فقط.");
-  const select=document.getElementById("spFirstServer");if(select)select.value=String(sportState.firstServer);
-  return;
- }
- sportState.firstServer=Number(value);
- sportState.service=Number(value);
- sportRender();
- sportLog("تم اعتماد المرسل الأول: "+sportTeamName(Number(value)));
 }
 function sportSwitchService(){
  if(!sportState)return;
