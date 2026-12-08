@@ -339,6 +339,12 @@ header{justify-content:center;text-align:center}
 .football-note{color:#b9c8d8;font-size:13px;line-height:1.7}
 @media(max-width:650px){.football-grid,.football-tools{grid-template-columns:1fr}.football-box{padding:13px}.football-clock{font-size:30px}}
 
+
+#sportModal .football-box{max-width:1050px}
+#sportModal .football-tools{grid-template-columns:repeat(3,minmax(0,1fr))}
+#sportModal input,#sportModal select,#sportModal textarea{margin-bottom:4px}
+@media(max-width:650px){#sportModal .football-tools{grid-template-columns:1fr}}
+
 </style>
 </head>
 
@@ -386,7 +392,7 @@ alt="ملعب كرة القدم">
 </div>
 </div>
 
-<div class="card" onclick="openGame('كرة السلة')">
+<div class="card" onclick="openSport('كرة السلة')">
 <img class="card-image"
 src="basketball.jpg"
 onerror="this.style.display='none'"
@@ -398,7 +404,7 @@ alt="ملعب كرة السلة">
 </div>
 </div>
 
-<div class="card" onclick="openGame('كرة اليد')">
+<div class="card" onclick="openSport('كرة اليد')">
 <img class="card-image"
 src="handball.jpg"
 onerror="this.style.display='none'"
@@ -423,7 +429,7 @@ alt="ملعب كرة الطائرة">
 </div>
 </div>
 
-<div class="card" onclick="openGame('تنس الطاولة')">
+<div class="card" onclick="openSport('تنس الطاولة')">
 <img class="card-image"
 src="tabletennis.jpg"
 onerror="this.style.display='none'"
@@ -435,7 +441,7 @@ alt="تنس الطاولة">
 </div>
 </div>
 
-<div class="card" onclick="openGame('التنس الأرضي')">
+<div class="card" onclick="openSport('التنس الأرضي')">
 <img class="card-image"
 src="tennis.jpg"
 onerror="this.style.display='none'"
@@ -447,7 +453,7 @@ alt="ملعب التنس">
 </div>
 </div>
 
-<div class="card" onclick="openGame('الريشة الطائرة')">
+<div class="card" onclick="openSport('الريشة الطائرة')">
 <img class="card-image"
 src="badminton.jpg"
 onerror="this.style.display='none'"
@@ -459,7 +465,7 @@ alt="ملعب الريشة الطائرة">
 </div>
 </div>
 
-<div class="card" onclick="openGame('ألعاب القوى')">
+<div class="card" onclick="openSport('ألعاب القوى')">
 <img class="card-image"
 src="athletics.jpg"
 onerror="this.style.display='none'"
@@ -574,6 +580,17 @@ alt="مضمار ألعاب القوى">
    <button class="btn" onclick="footballSubstitution()">تأكيد التبديل</button>
   </div>
   <div class="panel"><h3 style="color:#f0c45b;margin-bottom:10px">سجل أحداث المباراة</h3><div class="football-log" id="footballLog">لا توجد أحداث مسجلة حتى الآن.</div></div>
+ </div>
+</div>
+
+
+<div class="football-modal" id="sportModal">
+ <div class="football-box">
+  <div class="modal-header">
+   <h2 id="sportTitle" style="color:#f0c45b">المساعد التحكيمي</h2>
+   <button class="close" onclick="closeSport()">إغلاق ✕</button>
+  </div>
+  <div id="sportWorkspace"></div>
  </div>
 </div>
 
@@ -807,6 +824,378 @@ function closeVolleyball(){
 document.getElementById("volleyballViewer").style.display="none";
 document.body.style.overflow="auto";
 }
+
+
+
+/* ===== Smart Referee: specialized assistants for the remaining sports ===== */
+let sportState = null;
+let sportClockInterval = null;
+
+const sportDefinitions = {
+ "كرة السلة": {
+   intro:"إدارة نتيجة المباراة، الأخطاء، الرميات الحرة، المخالفات، وأوقات اللعب.",
+   periods:["الربع الأول","الربع الثاني","الربع الثالث","الربع الرابع","وقت إضافي"],
+   scoring:[["+1 نقطة",1],["+2 نقطة",2],["+3 نقاط",3]],
+   tools:["خطأ شخصي","خطأ فني","خطأ غير رياضي","خطأ استبعاد","مشي بالكرة","تنطيط مزدوج","مخالفة 3 ثوانٍ","مخالفة 5 ثوانٍ","مخالفة 8 ثوانٍ","مخالفة 24 ثانية","كرة خارج الملعب","طلب وقت مستقطع","رميتان حرتان","ثلاث رميات حرة"],
+   note:"سجّل نوع المخالفة أو الخطأ الذي قرره الحكم. عدّاد الأخطاء هنا للتوثيق، ويجب تطبيق العقوبات وفق قوانين البطولة."
+ },
+ "كرة اليد": {
+   intro:"متابعة الأهداف، الإيقافات، البطاقات، الرميات، والتبديلات.",
+   periods:["الشوط الأول","الشوط الثاني","وقت إضافي - الأول","وقت إضافي - الثاني"],
+   scoring:[["+ هدف",1]],
+   tools:["إنذار أصفر","إيقاف دقيقتين","بطاقة حمراء","بطاقة زرقاء","رمية 7 أمتار","رمية حرة 9 أمتار","رمية جانبية","رمية حارس","لعب سلبي","طلب وقت مستقطع","إصابة / توقف","تبديل"],
+   note:"سجّل العقوبة واللاعب المعني. لا يقوم المساعد بحساب أهلية اللاعب للعودة أو إصدار قرار آلي."
+ },
+ "تنس الطاولة": {
+   intro:"متابعة نقاط الأشواط، الإرسال، تبديل الإرسال، وأخطاء اللعب.",
+   scoring:[["+ نقطة",1]],
+   periods:["الشوط الأول","الشوط الثاني","الشوط الثالث","الشوط الرابع","الشوط الخامس","الشوط السادس","الشوط السابع"],
+   tools:["إرسال صحيح","خطأ إرسال","لمسة شبكة","لمسة الطاولة باليد الحرة","إعادة النقطة (Let)","طلب وقت مستقطع","تحذير سلوكي","ملاحظة تحكيمية"],
+   note:"تُحتسب النقطة عند تسجيلها، ويتبدل الإرسال كل نقطتين، وعند التعادل 10–10 يصبح التبديل بعد كل نقطة. يفوز بالشوط من يصل إلى 11 مع فارق نقطتين."
+ },
+ "التنس الأرضي": {
+   intro:"متابعة الأشواط والمجموعات والنقاط، وأخطاء الإرسال والمخالفات.",
+   periods:["المجموعة الأولى","المجموعة الثانية","المجموعة الثالثة","المجموعة الرابعة","المجموعة الخامسة","كسر التعادل"],
+   tools:["إرسال ساحق (Ace)","خطأ إرسال","خطأ مزدوج","كرة خارج الملعب","كرة في الشبكة","إعادة الإرسال (Let)","تحذير سلوكي","طلب وقت طبي","ملاحظة تحكيمية"],
+   note:"لوحة النقاط تستخدم تسلسل 0، 15، 30، 40، تعادل، أفضلية، ثم شوط. في هذه النسخة تُسجل تفاصيل كسر التعادل يدوياً من سجل الأحداث."
+ },
+ "الريشة الطائرة": {
+   intro:"متابعة نقاط الأشواط، الإرسال، الأخطاء، والاستراحات.",
+   scoring:[["+ نقطة",1]],
+   periods:["الشوط الأول","الشوط الثاني","الشوط الثالث"],
+   tools:["خطأ إرسال","الريشة خارج الملعب","لمس الشبكة","لمس الريشة مرتين","تجاوز / إعاقة","إعادة النقطة (Let)","طلب استراحة","تحذير سلوكي","ملاحظة تحكيمية"],
+   note:"نظام الأشواط إلى 21 نقطة، والفوز بفارق نقطتين، مع حد أقصى 30 نقطة. الإرسال ينتقل للفائز بالتبادل."
+ },
+ "ألعاب القوى": {
+   intro:"تسجيل محاولات اللاعبين ونتائجهم، المخالفات، والانطلاق والوصول.",
+   periods:["تصفيات","نصف نهائي","نهائي","محاولة أولى","محاولة ثانية","محاولة ثالثة","محاولة رابعة","محاولة خامسة","محاولة سادسة"],
+   tools:["محاولة صحيحة","محاولة فاشلة","إنذار","انطلاق خاطئ","استبعاد","تسجيل وصول","انسحاب","قياس / نتيجة","ملاحظة تحكيمية"],
+   note:"أدخل اسم اللاعب والفعالية والنتيجة ووحدة القياس. الترتيب النهائي واحتساب المحاولات يخضعان لقواعد المسابقة."
+ }
+};
+
+function sportEscape(value){
+ return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+}
+function openSport(name){
+ closeGame();
+ if (name === "كرة الطائرة") return;
+ const def = sportDefinitions[name];
+ if(!def) return;
+ sportState = {
+  name, a:0, b:0, events:[], period:def.periods[0],
+  seconds:0, running:false, selected:1,
+  foulsA:0, foulsB:0, cardsA:0, cardsB:0,
+  service:1, firstServer:1, servicePoints:0, gameNumber:1, tennisPointsA:0, tennisPointsB:0,
+  tennisGamesA:0, tennisGamesB:0, tennisSetsA:0, tennisSetsB:0,
+  attempts:[], history:[], athlete:"", discipline:"", mark:"", unit:"متر"
+ };
+ document.getElementById("sportTitle").textContent="مساعد حكم "+name;
+ document.getElementById("sportWorkspace").innerHTML=sportMarkup(name,def);
+ document.getElementById("sportModal").style.display="block";
+ document.body.style.overflow="hidden";
+ sportRender();
+}
+function closeSport(){
+ sportStopClock();
+ const el=document.getElementById("sportModal");
+ if(el)el.style.display="none";
+ document.body.style.overflow="auto";
+}
+function sportMarkup(name,def){
+ const teams = name==="ألعاب القوى" ? "" : `
+ <div class="panel">
+  <div class="football-grid">
+   <div><label>اسم اللاعب / الفريق الأول</label><input id="spTeam1" value="الفريق الأول" oninput="sportNames()"></div>
+   <div><label>اسم اللاعب / الفريق الثاني</label><input id="spTeam2" value="الفريق الثاني" oninput="sportNames()"></div>
+  </div>
+  <div class="football-grid" style="margin-top:12px">
+   <div class="football-team">
+    <h3 id="spName1">الفريق الأول</h3><div class="football-score" id="spScore1">0</div>
+    <div class="football-actions" id="spScoreButtons1"></div>
+    <p class="football-note" id="spMeta1"></p>
+   </div>
+   <div class="football-team">
+    <h3 id="spName2">الفريق الثاني</h3><div class="football-score" id="spScore2">0</div>
+    <div class="football-actions" id="spScoreButtons2"></div>
+    <p class="football-note" id="spMeta2"></p>
+   </div>
+  </div>
+  <div class="football-actions">
+   <button class="btn btn-secondary" onclick="sportUndo()">تراجع عن آخر نتيجة</button>
+   <button class="btn btn-danger" onclick="sportResetScore()">تصفير النتيجة</button>
+  </div>
+ </div>`;
+ const periodOptions=def.periods.map(x=>`<option>${sportEscape(x)}</option>`).join("");
+ const scoring=def.scoring ? def.scoring.map(x=>`<button class="btn" onclick="sportScore(1,${x[1]})">${x[0]}</button>`).join("") : "";
+ const tools=def.tools.map(x=>`<button class="btn btn-secondary" onclick="sportTool('${sportEscape(x)}')">${sportEscape(x)}</button>`).join("");
+ const clock = name==="ألعاب القوى" ? "" : `
+ <div class="panel">
+  <h3 style="color:#f0c45b;margin-bottom:10px">ساعة المباراة / الشوط</h3>
+  <div class="football-clock" id="spClock">00:00</div>
+  <div><label>الفترة</label><select id="spPeriod" onchange="sportState.period=this.value">${periodOptions}</select></div>
+  <div class="football-actions">
+   <button class="btn" id="spClockBtn" onclick="sportToggleClock()">بدء الساعة</button>
+   <button class="btn btn-secondary" onclick="sportResetClock()">تصفير الساعة</button>
+  </div>
+ </div>`;
+ const athletic = name==="ألعاب القوى" ? `
+ <div class="panel">
+  <h3 style="color:#f0c45b;margin-bottom:10px">تسجيل لاعب / محاولة</h3>
+  <div class="football-grid">
+   <div><label>اسم اللاعب</label><input id="spAthlete" placeholder="اسم اللاعب"></div>
+   <div><label>الفعالية</label><input id="spDiscipline" placeholder="مثلاً: الوثب الطويل / 100 متر"></div>
+   <div><label>النتيجة أو الزمن</label><input id="spMark" placeholder="مثلاً: 6.25 أو 12.40"></div>
+   <div><label>وحدة القياس</label><select id="spUnit"><option>متر</option><option>ثانية</option><option>دقيقة</option><option>نقطة</option></select></div>
+  </div>
+  <div class="football-actions">
+   <button class="btn" onclick="sportAthletics('محاولة صحيحة')">تسجيل محاولة صحيحة</button>
+   <button class="btn btn-danger" onclick="sportAthletics('محاولة فاشلة')">تسجيل محاولة فاشلة</button>
+   <button class="btn btn-secondary" onclick="sportAthletics('تسجيل وصول')">تسجيل وصول</button>
+  </div>
+ </div>` : "";
+ const tennisExtras = name==="التنس الأرضي" ? `
+ <div class="panel">
+  <h3 style="color:#f0c45b;margin-bottom:10px">نقاط شوط التنس</h3>
+  <div class="football-grid">
+   <div class="football-team"><h3 id="spTennisPoint1">0</h3><p>نقاط اللاعب الأول</p><button class="btn" onclick="tennisPoint(1)">كسب النقطة</button></div>
+   <div class="football-team"><h3 id="spTennisPoint2">0</h3><p>نقاط اللاعب الثاني</p><button class="btn" onclick="tennisPoint(2)">كسب النقطة</button></div>
+  </div>
+  <p class="football-note" id="spTennisGames" style="text-align:center;margin-top:10px"></p>
+ </div>` : "";
+ return `
+ <p class="football-note" style="margin-bottom:12px">${sportEscape(def.intro)}</p>
+ ${teams}
+ ${clock}
+ ${athletic}
+ ${tennisExtras}
+ ${name==="كرة السلة" || name==="كرة اليد" ? `<div class="panel"><h3 style="color:#f0c45b">إحصاءات الأخطاء والعقوبات</h3><p id="spDisciplineStats" style="margin-top:10px;line-height:2"></p></div>` : ""}
+ ${name==="تنس الطاولة" ? `<div class="panel"><h3 style="color:#f0c45b">الإرسال — وفق قانون ITTF</h3><label>المرسل الأول في هذا الشوط</label><select id="spFirstServer" onchange="sportSetFirstServer(this.value)"><option value="1">الفريق الأول</option><option value="2">الفريق الثاني</option></select><p id="spService" style="margin:10px 0"></p><p class="football-note">يتغير الإرسال تلقائياً كل نقطتين، وبعد التعادل 10–10 يتغير بعد كل نقطة.</p></div>` : name==="الريشة الطائرة" ? `<div class="panel"><h3 style="color:#f0c45b">الإرسال</h3><p id="spService" style="margin:10px 0"></p><button class="btn btn-secondary" onclick="sportSwitchService()">تغيير جهة الإرسال يدوياً</button></div>` : ""}
+ <div class="panel">
+  <h3 style="color:#f0c45b;margin-bottom:10px">${name==="ألعاب القوى"?"أدوات إدارة المنافسة":"أدوات التحكيم"}</h3>
+  ${name!=="ألعاب القوى" ? `<div class="football-grid"><div><label>الفريق / اللاعب المعني</label><select id="spSelected" onchange="sportState.selected=Number(this.value)"><option value="1">الفريق الأول</option><option value="2">الفريق الثاني</option></select></div><div><label>اسم اللاعب أو رقمه (اختياري)</label><input id="spPlayer" placeholder="اسم اللاعب / الرقم"></div></div>` : ""}
+  <div class="football-tools" style="margin-top:12px">${tools}</div>
+  <p class="football-note" style="margin-top:10px">${sportEscape(def.note)}</p>
+ </div>
+ <div class="panel">
+  <h3 style="color:#f0c45b;margin-bottom:10px">ملاحظة تحكيمية</h3>
+  <textarea id="spNote" placeholder="اكتب تفاصيل الحالة أو القرار..."></textarea>
+  <button class="btn" onclick="sportAddNote()">حفظ الملاحظة</button>
+ </div>
+ <div class="panel">
+  <h3 style="color:#f0c45b;margin-bottom:10px">سجل أحداث المباراة / المنافسة</h3>
+  <div class="football-log" id="spLog">لا توجد أحداث مسجلة حتى الآن.</div>
+ </div>
+ <div class="football-actions"><button class="btn btn-danger" onclick="sportResetAll()">إنهاء / إعادة ضبط المساعد</button></div>`;
+}
+function sportTeamName(n){
+ const el=document.getElementById(n===1?"spTeam1":"spTeam2");
+ return el ? (el.value.trim() || (n===1?"الفريق الأول":"الفريق الثاني")) : (n===1?"الفريق الأول":"الفريق الثاني");
+}
+function sportNames(){
+ if(!sportState)return;
+ const n1=document.getElementById("spName1"),n2=document.getElementById("spName2");
+ if(n1)n1.textContent=sportTeamName(1);
+ if(n2)n2.textContent=sportTeamName(2);
+}
+function sportLog(message){
+ if(!sportState)return;
+ const period=document.getElementById("spPeriod")?.value || "المنافسة";
+ const player=document.getElementById("spPlayer")?.value.trim();
+ const clock=String(Math.floor(sportState.seconds/60)).padStart(2,"0")+":"+String(sportState.seconds%60).padStart(2,"0");
+ sportState.events.unshift({message,period,player,clock});
+ sportRenderLog();
+}
+function sportRenderLog(){
+ const box=document.getElementById("spLog");
+ if(!box||!sportState)return;
+ box.innerHTML=sportState.events.length ? sportState.events.map((e,i)=>`<div style="padding:7px 0;border-bottom:1px solid #29435d">${i+1} — [${e.clock}] ${sportEscape(e.period)}: ${sportEscape(e.message)}${e.player?" — "+sportEscape(e.player):""}</div>`).join("") : "لا توجد أحداث مسجلة حتى الآن.";
+}
+function sportRender(){
+ if(!sportState)return;
+ const s=sportState;
+ ["spScore1","spScore2"].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.textContent=i===0?s.a:s.b;});
+ sportNames();
+ const def=sportDefinitions[s.name];
+ if(def.scoring){
+  [1,2].forEach(n=>{
+   const el=document.getElementById("spScoreButtons"+n);
+   if(el)el.innerHTML=def.scoring.map(x=>`<button class="btn" onclick="sportScore(${n},${x[1]})">${x[0]}</button>`).join("");
+  });
+ }
+ const m1=document.getElementById("spMeta1"),m2=document.getElementById("spMeta2");
+ if(m1)m1.textContent=s.name==="كرة السلة"?"أخطاء: "+s.foulsA:"";
+ if(m2)m2.textContent=s.name==="كرة السلة"?"أخطاء: "+s.foulsB:"";
+ const stats=document.getElementById("spDisciplineStats");
+ if(stats)stats.textContent=`${sportTeamName(1)} — أخطاء/عقوبات مسجلة: ${s.foulsA} | ${sportTeamName(2)} — أخطاء/عقوبات مسجلة: ${s.foulsB}`;
+ const service=document.getElementById("spService");
+ if(service){service.textContent="جهة الإرسال الحالية: "+sportTeamName(s.service);}
+ const firstServer=document.getElementById("spFirstServer");
+ if(firstServer)firstServer.value=String(s.firstServer);
+ const clock=document.getElementById("spClock");
+ if(clock)clock.textContent=String(Math.floor(s.seconds/60)).padStart(2,"0")+":"+String(s.seconds%60).padStart(2,"0");
+ const tp1=document.getElementById("spTennisPoint1"),tp2=document.getElementById("spTennisPoint2");
+ if(tp1)tp1.textContent=tennisPointLabel(s.tennisPointsA,s.tennisPointsB);
+ if(tp2)tp2.textContent=tennisPointLabel(s.tennisPointsB,s.tennisPointsA);
+ const games=document.getElementById("spTennisGames");
+ if(games)games.textContent=`الأشواط: ${s.tennisGamesA} — ${s.tennisGamesB} | المجموعات: ${s.tennisSetsA} — ${s.tennisSetsB}`;
+ sportRenderLog();
+}
+function sportScore(team,points=1){
+ if(!sportState)return;
+ const s=sportState;
+ if(s.name==="التنس الأرضي"){tennisPoint(team);return;}
+ s.history.push({a:s.a,b:s.b,service:s.service,firstServer:s.firstServer,servicePoints:s.servicePoints,gameNumber:s.gameNumber});
+ const key=team===1?"a":"b";
+ s[key]+=points;
+ if(s.name==="تنس الطاولة"){
+  s.servicePoints += points;
+  const deuce = s.a>=10 && s.b>=10;
+  const targetReached = (s.a>=11 || s.b>=11) && Math.abs(s.a-s.b)>=2;
+  if(targetReached){
+   const winner=s.a>s.b?1:2;
+   sportLog("انتهى الشوط رقم "+s.gameNumber+" لصالح "+sportTeamName(winner));
+   // ITTF 2.13.6: the player who received first in this game serves first in the next game.
+   s.service=3-s.firstServer;
+   s.firstServer=s.service;
+   s.gameNumber++;
+   s.a=0;s.b=0;s.servicePoints=0;
+  }else{
+   const serviceBlockLength=deuce?1:2;
+   if(s.servicePoints>=serviceBlockLength){
+    s.service=3-s.service;
+    s.servicePoints=0;
+   }
+  }
+ }else if(s.name==="الريشة الطائرة"){
+  const target=21;
+  if((s.a>=target||s.b>=target)&&Math.abs(s.a-s.b)>=2){
+   sportLog("انتهى الشوط لصالح "+sportTeamName(s.a>s.b?1:2));
+   s.a=0;s.b=0;
+  }
+  s.service=team;
+ }
+ sportRender();
+ sportLog("تسجيل "+points+" لصالح "+sportTeamName(team));
+}
+function sportUndo(){
+ if(!sportState)return;
+ const previous=sportState.history.pop();
+ if(!previous){alert("لا توجد نتيجة سابقة للتراجع عنها.");return;}
+ sportState.a=previous.a;sportState.b=previous.b;sportState.service=previous.service;if(previous.firstServer!==undefined)sportState.firstServer=previous.firstServer;if(previous.servicePoints!==undefined)sportState.servicePoints=previous.servicePoints;if(previous.gameNumber!==undefined)sportState.gameNumber=previous.gameNumber;
+ sportRender();sportLog("تم التراجع عن آخر نقطة");
+}
+function sportResetScore(){
+ if(!sportState||!confirm("تصفير النتيجة الحالية؟"))return;
+ sportState.a=0;sportState.b=0;if(sportState.name==="تنس الطاولة"){sportState.servicePoints=0;sportState.service=sportState.firstServer;}sportRender();sportLog("تصفير النتيجة");
+}
+function sportTool(tool){
+ if(!sportState)return;
+ const s=sportState,n=s.selected||1;
+ if(s.name==="كرة السلة" && ["خطأ شخصي","خطأ فني","خطأ غير رياضي","خطأ استبعاد"].includes(tool)){
+  if(n===1)s.foulsA++;else s.foulsB++;
+ }
+ if(s.name==="كرة اليد" && ["إنذار أصفر","إيقاف دقيقتين","بطاقة حمراء","بطاقة زرقاء"].includes(tool)){
+  if(n===1)s.foulsA++;else s.foulsB++;
+ }
+ if(s.name==="تنس الطاولة"||s.name==="الريشة الطائرة"){
+  if(tool==="إعادة النقطة (Let)"){}
+ }
+ sportRender();sportLog(tool+" — "+(s.name==="ألعاب القوى"?"":sportTeamName(n)));
+}
+function sportSetFirstServer(value){
+ if(!sportState||sportState.name!=="تنس الطاولة")return;
+ if(sportState.a!==0||sportState.b!==0||sportState.servicePoints!==0){
+  alert("يمكن تحديد المرسل الأول قبل بدء الشوط فقط.");
+  const select=document.getElementById("spFirstServer");if(select)select.value=String(sportState.firstServer);
+  return;
+ }
+ sportState.firstServer=Number(value);
+ sportState.service=Number(value);
+ sportRender();
+ sportLog("تم اعتماد المرسل الأول: "+sportTeamName(Number(value)));
+}
+function sportSwitchService(){
+ if(!sportState)return;
+ sportState.service=3-sportState.service;sportRender();sportLog("تغيير جهة الإرسال يدوياً");
+}
+function tennisPointLabel(points,opponent){
+ const labels=["0","15","30","40"];
+ if(points>=3&&opponent>=3){
+  if(points===opponent)return "تعادل";
+  return points>opponent?"أفضلية":"40";
+ }
+ return labels[Math.min(points,3)];
+}
+function tennisPoint(team){
+ if(!sportState)return;
+ const s=sportState;
+ if(team===1)s.tennisPointsA++;else s.tennisPointsB++;
+ let a=s.tennisPointsA,b=s.tennisPointsB;
+ let won=false,winner=team;
+ if((a>=4||b>=4)&&Math.abs(a-b)>=2)won=true;
+ if(won){
+  if(team===1)s.tennisGamesA++;else s.tennisGamesB++;
+  s.tennisPointsA=0;s.tennisPointsB=0;
+  if((s.tennisGamesA>=6||s.tennisGamesB>=6)&&Math.abs(s.tennisGamesA-s.tennisGamesB)>=2){
+   if(team===1)s.tennisSetsA++;else s.tennisSetsB++;
+   s.tennisGamesA=0;s.tennisGamesB=0;
+   sportLog("فاز "+sportTeamName(winner)+" بالمجموعة");
+  }
+  sportLog("فاز "+sportTeamName(winner)+" بالشوط");
+ }
+ sportRender();sportLog("نقطة لصالح "+sportTeamName(team));
+}
+function sportAthletics(kind){
+ if(!sportState)return;
+ const athlete=document.getElementById("spAthlete").value.trim();
+ const discipline=document.getElementById("spDiscipline").value.trim();
+ const mark=document.getElementById("spMark").value.trim();
+ const unit=document.getElementById("spUnit").value;
+ if(!athlete){alert("اكتب اسم اللاعب أولاً.");return;}
+ const detail=[kind,athlete,discipline,mark?(mark+" "+unit):""].filter(Boolean).join(" — ");
+ sportLog(detail);
+}
+function sportAddNote(){
+ const el=document.getElementById("spNote"),v=el.value.trim();
+ if(!v)return;
+ sportLog("ملاحظة تحكيمية: "+v);el.value="";
+}
+function sportToggleClock(){
+ if(!sportState)return;
+ if(sportState.running){sportStopClock();return;}
+ sportState.running=true;
+ document.getElementById("spClockBtn").textContent="إيقاف الساعة";
+ sportClockInterval=setInterval(()=>{
+  if(!sportState)return;
+  sportState.seconds++;
+  const el=document.getElementById("spClock");
+  if(el)el.textContent=String(Math.floor(sportState.seconds/60)).padStart(2,"0")+":"+String(sportState.seconds%60).padStart(2,"0");
+ },1000);
+ sportLog("بدء الساعة");
+}
+function sportStopClock(){
+ if(sportClockInterval){clearInterval(sportClockInterval);sportClockInterval=null;}
+ if(sportState&&sportState.running){
+  sportState.running=false;
+  const btn=document.getElementById("spClockBtn");
+  if(btn)btn.textContent="استئناف الساعة";
+ }
+}
+function sportResetClock(){
+ if(!sportState)return;
+ sportStopClock();sportState.seconds=0;sportRender();sportLog("تصفير الساعة");
+ const btn=document.getElementById("spClockBtn");if(btn)btn.textContent="بدء الساعة";
+}
+function sportResetAll(){
+ if(!confirm("هل تريد إنهاء المساعد وإعادة ضبط بياناته؟"))return;
+ sportStopClock();sportState=null;closeSport();
+}
+document.addEventListener("click",function(e){
+ const modal=document.getElementById("sportModal");
+ if(modal&&e.target===modal)closeSport();
+});
+/* ===== End specialized sport assistants ===== */
 
 </script>
 
